@@ -1,0 +1,42 @@
+component house_zone
+% House Zone
+% Zone air and building mass, with outside weather, solar gain and fan airflow.
+inputs
+    To = {293.15, 'K'};   % To:left
+    G = {0, 'W/m^2'};     % G:left
+    n = {0, '1'};         % n:left
+end
+nodes
+    A = foundation.thermal.thermal; % A:right
+end
+outputs
+    Top = {293.15, 'K'};  % Top:right
+    Tair = {293.15, 'K'}; % Ta:right
+end
+parameters
+    Ca = {1.1e6, 'J/K'};  % Air and furniture heat capacity
+    Cm = {2e7, 'J/K'};    % Building mass heat capacity
+    Gam = {900, 'W/K'};   % Air to mass
+    Go = {55, 'W/K'};     % Windows and leakage
+    Gw = {90, 'W/K'};     % Opaque envelope to mass
+    win = {1, 'm^2'};     % Solar aperture
+    sol = {0.015, 'K*m^2/W'}; % Solar heating of outer surface
+    gain = {200, 'W'};    % Internal gain
+    Gfan = {600, 'W/K'};  % Airflow heat capacity rate at full speed
+end
+variables
+    Ta = {value = {293.15, 'K'}, priority = priority.high}; % Air temperature
+    Tm = {value = {293.15, 'K'}, priority = priority.high}; % Mass temperature
+    q = {0, 'W'};         % Heat from neighbouring zone
+end
+branches
+    q : A.Q -> *;
+end
+equations
+    A.T == Ta;
+    Ca*der(Ta) == q+Gam*(Tm-Ta)+(Go+Gfan*n)*(To-Ta)+win*G+gain;
+    Cm*der(Tm) == Gam*(Ta-Tm)+Gw*(To+sol*G-Tm);
+    Top == (Ta+Tm)/2;
+    Tair == Ta;
+end
+end
